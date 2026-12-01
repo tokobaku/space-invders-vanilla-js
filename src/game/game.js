@@ -1,6 +1,8 @@
 import Canvas from "./canvas.js";
+import EnemyManager from "./entities/enemy-manager.js";
 import SpaceCraft from "./entities/spacecraft.js";
 import EntityManager from "./entity-manager.js";
+import Renderer from "./renderer.js";
 
 export default class Game
 {
@@ -25,14 +27,21 @@ export default class Game
     #entityManager;
 
     /**
+     * @type {Renderer}
+     */
+    #renderer;
+
+    /**
      * @param {HTMLDivElement} root div where the game will be rendered in
      */
     constructor(root) {
         this.#root = root;
         this.#canvas = new Canvas(this.#root);
+        this.#renderer = new Renderer(this.#root);
         this.#entityManager = new EntityManager(
             this.#canvas,
             this.#root,
+            this.#renderer,
         );
     }
 
@@ -54,7 +63,9 @@ export default class Game
         if (!this.#root) {
             throw new Error('Could not setup the game, root element does not exist');
         }
+
         this.#entityManager.spawn(this.#entityManager.createEntity(SpaceCraft));
+        this.#entityManager.spawn(this.#entityManager.createEntity(EnemyManager));
         this.#root.style.overflow = 'hidden';
     }
 }

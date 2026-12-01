@@ -1,5 +1,6 @@
 import Canvas from "./canvas.js";
 import Entity from "./entity.js";
+import Renderer from "./renderer.js";
 
 export default class EntityManager
 {
@@ -19,6 +20,11 @@ export default class EntityManager
     #canvas;
 
     /**
+     * @type {Renderer}
+     */
+    _renderer;
+
+    /**
      * @returns {ReadonlyArray<Entity>}
      */
     get entities() {
@@ -28,24 +34,25 @@ export default class EntityManager
     /**
      * @param {Canvas} canvas
      * @param {HTMLDivElement} root
+     * @param {Renderer} renderer
      */
-    constructor(canvas, root) {
+    constructor(canvas, root, renderer) {
         this.#canvas = canvas;
         this.#root = root;
+        this._renderer = renderer;
     }
 
     /**
-     * @template {Entity} T
-     * @param {new (canvas: Canvas, entityManager: EntityManager, id: ?string) => T} entityClass
+     * @template {typeof Entity} T
+     * @param {T} entityClass
      * @param {?string} id
-     * @param {Parameters<T['init']>} args
-     * @returns {T}
+     * @param {Parameters<InstanceType<T>['init']>} args
+     * @returns {InstanceType<T>}
      */
     createEntity(entityClass, id = null, ...args) {
-        const e = new entityClass(
-            this.#canvas,
-            this,
-            id,
+        /** @type {InstanceType<T>} */
+        const e = /** @type {InstanceType<T>} */ (
+            new entityClass(this.#canvas, this, '', id)
         );
 
         e.init(...args);
@@ -73,6 +80,11 @@ export default class EntityManager
      */
     executeGameLoop(dt) {
         this.#entities = this.#entities.filter(e => !e.shouldDestroy);
+
+        // todo: remove
+        if (1000 / dt < 100) {
+            console.log(1000 / dt);
+        }
 
         this.#entities.forEach(e => e.update(dt / 1000));
 

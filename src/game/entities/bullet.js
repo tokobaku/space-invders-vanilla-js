@@ -2,6 +2,7 @@ import Canvas from "../canvas.js";
 import Entity from "../entity.js";
 import EntityManager from "../entity-manager.js";
 import Vector from "../math/vector.js";
+import { aabb } from "../math/collisions.js";
 
 export default class Bullet extends Entity
 {
@@ -18,9 +19,10 @@ export default class Bullet extends Entity
     constructor(
         canvas,
         entityManager,
+        tag = '',
         id = null,
     ) {
-        super(canvas, entityManager, id);
+        super(canvas, entityManager, tag, id);
     }
 
     /**
@@ -39,10 +41,11 @@ export default class Bullet extends Entity
     update(dt) {
         this._pos = this._pos.add(this.velocity.times(dt));
 
-        console.log(this._pos.y);
-
         if (this._pos.y < 0) {
             this._destroy();
         }
+
+        this.entityManager.entities.filter(e => e.tag === 'enemy' && aabb(this._pos, this._width, this._height, e._pos, e._width, e._height))
+            .forEach(e => e._destroy());
     }
 }

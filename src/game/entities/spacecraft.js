@@ -42,14 +42,16 @@ export default class SpaceCraft extends Entity
     /**
      * @param {Canvas} canvas
      * @param {EntityManager} entityManager
+     * @param {string} tag
      * @param {?string} id
      */
     constructor(
         canvas,
         entityManager,
+        tag,
         id = null,
     ) {
-        super(canvas, entityManager, id);
+        super(canvas, entityManager, tag, id);
 
         this._el.style.background = 'red';
 
@@ -89,7 +91,7 @@ export default class SpaceCraft extends Entity
         const ms_now = Date.now();
 
         if (this.#pressedKeys.has('Space') && ms_now - this.#lastFireMs >= this.#cooldownMs) {
-            const b = this.entityManager.createEntity(Bullet, null, new Vector(0, -500));
+            const b = this.entityManager.createEntity(Bullet,  null, new Vector(0, -500));
             b._pos = this._pos.add(new Vector((this._width - b._width) / 2, -10));
             this.entityManager.spawn(b);
             this.#lastFireMs = ms_now;

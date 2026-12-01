@@ -1,9 +1,15 @@
 import Canvas from './canvas.js';
 import EntityManager from './entity-manager.js';
 import Vector from './math/vector.js';
+import Renderer, { RendererElement } from './renderer.js';
 
 export default class Entity
 {
+    /**
+     * @type {string}
+     */
+    tag = '';
+
     /**
      * @type {Canvas}
      */
@@ -40,6 +46,11 @@ export default class Entity
     #entityManager;
 
     /**
+     * @type {RendererElement}
+     */
+    #rendererElement;
+
+    /**
      * @type string
      */
     #id;
@@ -64,12 +75,16 @@ export default class Entity
     constructor(
         canvas,
         entityManager,
+        tag = '',
         id = null,
     ) {
         this._canvas = canvas;
         this.#entityManager = entityManager;
         this.#id = id ?? Math.random().toString() + Math.random().toString();
-        this._el = document.createElement('div');
+        this.tag = tag;
+        // todo: drop _el in favor of renderer element?
+        this.#rendererElement = this.#entityManager._renderer.requestElement();
+        this._el = this.#rendererElement.htmlElement;
         this._el.style.position = 'absolute';
     }
 
@@ -100,7 +115,7 @@ export default class Entity
     }
 
     _destroy() {
-        this._el?.remove();
+        this.#entityManager._renderer.freeElement(this.#rendererElement.id);
         this.#shouldDestroy = true;
     }
 }
