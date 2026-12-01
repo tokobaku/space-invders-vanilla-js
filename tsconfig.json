@@ -1,0 +1,30 @@
+
+{
+  "compilerOptions": {
+    // JavaScript type checking
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+
+    // Strict type checking
+    "strict": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+
+    // Modern JavaScript
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+
+    // Interoperability
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+
+    // Additional checks
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*.js"],
+  "exclude": ["node_modules"]
+}

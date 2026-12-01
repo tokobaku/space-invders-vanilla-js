@@ -1,0 +1,60 @@
+import Canvas from "./canvas.js";
+import SpaceCraft from "./entities/spacecraft.js";
+import EntityManager from "./entity-manager.js";
+
+export default class Game
+{
+    /**
+     * @type {HTMLDivElement}
+     */
+    #root;
+
+    /**
+     * @type {Canvas}
+     */
+    #canvas;
+
+    /**
+     * @type {number}
+     */
+    #last_frame_ms = 0;
+
+    /**
+     * @type {EntityManager}
+     */
+    #entityManager;
+
+    /**
+     * @param {HTMLDivElement} root div where the game will be rendered in
+     */
+    constructor(root) {
+        this.#root = root;
+        this.#canvas = new Canvas(this.#root);
+        this.#entityManager = new EntityManager(
+            this.#canvas,
+            this.#root,
+        );
+    }
+
+    runGame()
+    {
+        this.#setup();
+        this.#last_frame_ms = Date.now();
+
+        setInterval(() => {
+            const now_ms = Date.now();
+            const dt = now_ms - this.#last_frame_ms;
+            this.#last_frame_ms = now_ms;
+            this.#entityManager.executeGameLoop(dt);
+        }, 0);
+    }
+
+    #setup()
+    {
+        if (!this.#root) {
+            throw new Error('Could not setup the game, root element does not exist');
+        }
+        this.#entityManager.spawn(this.#entityManager.createEntity(SpaceCraft));
+        this.#root.style.overflow = 'hidden';
+    }
+}
