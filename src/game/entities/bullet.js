@@ -32,7 +32,11 @@ export default class Bullet extends Entity
 
         let destroyed = false;
 
-        this.entityManager.entities.filter(e => e instanceof Enemy && e.isAlive && aabb(this._pos, this._width, this._height, e._pos, e._width, e._height))
+        this.entityManager.entities.filter(/** @return {e is Enemy} */e => (
+            e instanceof Enemy
+            && e.isAlive
+            && aabb(this._pos, this._width, this._height, e._pos, e._width, e._height)
+        ))
             .forEach(e => {
                 e.kill();
                 destroyed = true;

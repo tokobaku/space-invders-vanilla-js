@@ -84,18 +84,14 @@ export default class Enemy extends Entity
     kill() {
         this.#isAlive = false;
 
-        const xSign = Math.random() > 0.5 ? 1 : -1;
+        const xSign = this._pos.x > this.canvas.width / 2 ? 1 : -1;
 
-        if (this._pos.y < this.canvas.height / 2) {
-            this.#direction = new Vector(xSign * (0.5 + Math.random() / 2), Math.random()) .normalized();
-        } else {
-            this.#direction = new Vector(xSign * (0.5 + Math.random() / 2), -Math.random()) .normalized();
-        }
+        this.#direction = new Vector(xSign * (0.5 + Math.random() / 2), -Math.random()) .normalized();
 
         this.#killedAtMs = Date.now();
 
-        this._width -= 5;
-        this._height -= 5;
+        this._width -= 10;
+        this._height -= 10;
 
         this.#speed = 500;
     }
