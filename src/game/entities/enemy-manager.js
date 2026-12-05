@@ -22,11 +22,20 @@ export default class EnemyManager extends Entity
 
         if (now_ms - this.#lastSpawnMs > this.#enemySpawnIntervalMs) {
             this.#lastSpawnMs = now_ms;
-            const numberOfEnemies = Math.ceil(Math.random() * 10);
+            const enemyCount = this.entityManager.entities.reduce((l, r) => l + Number(r.tag === Enemy.TAG), 0);
 
-            for (let i = 0; i < numberOfEnemies; i++) {
-                const e = this.entityManager.createEntity(Enemy, null, new Vector(Math.random() * this.canvas.width - 80, Math.random() * -50), 100);
-                this.entityManager.spawn(e);
+            if (enemyCount < 30) {
+                const numberOfEnemies = Math.ceil(Math.random() * 10);
+
+                for (let i = 0; i < numberOfEnemies; i++) {
+                    const e = this.entityManager.createEntity(
+                        Enemy,
+                        null,
+                        new Vector(Math.random() * this.canvas.width - 80, Math.random() * -50),
+                        100,
+                    );
+                    this.entityManager.spawn(e);
+                }
             }
         }
     }

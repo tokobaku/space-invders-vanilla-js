@@ -1,6 +1,7 @@
 import Entity from "../entity.js";
 import Vector from "../math/vector.js";
 import { aabb } from "../math/collisions.js";
+import Enemy from "./enemy.js";
 
 export default class Bullet extends Entity
 {
@@ -29,7 +30,16 @@ export default class Bullet extends Entity
             this._destroy();
         }
 
-        this.entityManager.entities.filter(e => e.tag === 'enemy' && aabb(this._pos, this._width, this._height, e._pos, e._width, e._height))
-            .forEach(e => e._destroy());
+        let destroyed = false;
+
+        this.entityManager.entities.filter(e => e instanceof Enemy && e.isAlive && aabb(this._pos, this._width, this._height, e._pos, e._width, e._height))
+            .forEach(e => {
+                e.kill();
+                destroyed = true;
+            });
+
+        if (destroyed) {
+            this._destroy();
+        }
     }
 }
