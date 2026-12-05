@@ -18,6 +18,7 @@ export default class Bullet extends Entity
         this._el.style.background = 'yellow';
         this._width = 30;
         this._height = 30;
+        this._el.style.zIndex = '1';
     }
 
     /**

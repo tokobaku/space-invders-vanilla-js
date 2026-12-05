@@ -47,6 +47,7 @@ export default class SpaceCraft extends Entity
         this._width = 100;
         this._height = 100;
         this._pos = new Vector(this.canvas.width / 2 - this._width / 2, this.canvas.height - this._height - 50);
+        this._el.style.zIndex = '1';
 
         window.addEventListener('keydown', this.#onKeydown.bind(this));
         window.addEventListener('keyup', this.#onKeyup.bind(this));

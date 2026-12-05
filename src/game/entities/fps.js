@@ -7,6 +7,7 @@ export default class Fps extends Entity {
     init() {
         this._height = 30;
         this._el.style.zIndex = '999';
+        this._el.style.zIndex = '1';
     }
 
     /**

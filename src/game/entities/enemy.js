@@ -43,6 +43,7 @@ export default class Enemy extends Entity
         this._width = 80;
         this._height = 80;
         this._el.style.transform = '';
+        this._el.style.zIndex = '1';
     }
 
     /**
@@ -76,6 +77,7 @@ export default class Enemy extends Entity
             this._el.style.transform = `rotate(${(Date.now() - this.#killedAtMs) * 0.6 * Math.sign(this.#direction.x)}deg)`;
 
             if (now_ms - this.#killedAtMs > 1000) {
+                this._el.style.transform = '';
                 this._destroy();
             }
         }

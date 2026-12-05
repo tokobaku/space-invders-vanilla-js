@@ -85,11 +85,6 @@ export default class EntityManager
     executeGameLoop(dt) {
         this.#entities = this.#entities.filter(e => !e.shouldDestroy);
 
-        // todo: remove
-        if (1000 / dt < 100) {
-            console.log(1000 / dt);
-        }
-
         this.#entities.forEach(e => e.update(dt / 1000));
 
         this.#entities.forEach(e => e.render());
