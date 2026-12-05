@@ -1,5 +1,6 @@
 import Canvas from "./canvas.js";
 import EnemyManager from "./entities/enemy-manager.js";
+import Fps from "./entities/fps.js";
 import SpaceCraft from "./entities/spacecraft.js";
 import EntityManager from "./entity-manager.js";
 import Renderer from "./renderer.js";
@@ -32,6 +33,11 @@ export default class Game
     #renderer;
 
     /**
+     * @type {boolean}
+     */
+    #isPaused = false;
+
+    /**
      * @param {HTMLDivElement} root div where the game will be rendered in
      */
     constructor(root) {
@@ -42,7 +48,23 @@ export default class Game
             this.#canvas,
             this.#root,
             this.#renderer,
+            this.togglePause.bind(this),
         );
+    }
+
+    togglePause() {
+        this.#isPaused = !this.#isPaused;
+    }
+
+    executeLoop() {
+        const now_ms = Date.now();
+        const dt = now_ms - this.#last_frame_ms;
+        this.#last_frame_ms = now_ms;
+        if (!this.#isPaused) {
+            this.#entityManager.executeGameLoop(dt);
+        }
+
+        requestAnimationFrame(() => this.executeLoop());
     }
 
     runGame()
@@ -50,12 +72,7 @@ export default class Game
         this.#setup();
         this.#last_frame_ms = Date.now();
 
-        setInterval(() => {
-            const now_ms = Date.now();
-            const dt = now_ms - this.#last_frame_ms;
-            this.#last_frame_ms = now_ms;
-            this.#entityManager.executeGameLoop(dt);
-        }, 0);
+        this.executeLoop();
     }
 
     #setup()
@@ -66,6 +83,8 @@ export default class Game
 
         this.#entityManager.spawn(this.#entityManager.createEntity(SpaceCraft));
         this.#entityManager.spawn(this.#entityManager.createEntity(EnemyManager));
+        this.#entityManager.spawn(this.#entityManager.createEntity(Fps));
         this.#root.style.overflow = 'hidden';
+        this.#root.style.background = 'black';
     }
 }

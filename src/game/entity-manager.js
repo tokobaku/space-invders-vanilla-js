@@ -24,6 +24,8 @@ export default class EntityManager
      */
     _renderer;
 
+    togglePause;
+
     /**
      * @returns {ReadonlyArray<Entity>}
      */
@@ -35,11 +37,13 @@ export default class EntityManager
      * @param {Canvas} canvas
      * @param {HTMLDivElement} root
      * @param {Renderer} renderer
+     * @param {() => void} togglePause
      */
-    constructor(canvas, root, renderer) {
+    constructor(canvas, root, renderer, togglePause) {
         this.#canvas = canvas;
         this.#root = root;
         this._renderer = renderer;
+        this.togglePause = togglePause;
     }
 
     /**

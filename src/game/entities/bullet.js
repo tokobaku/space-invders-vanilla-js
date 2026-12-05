@@ -1,6 +1,4 @@
-import Canvas from "../canvas.js";
 import Entity from "../entity.js";
-import EntityManager from "../entity-manager.js";
 import Vector from "../math/vector.js";
 import { aabb } from "../math/collisions.js";
 
@@ -10,20 +8,6 @@ export default class Bullet extends Entity
      * @type {Vector}
      */
     velocity = new Vector();
-
-    /**
-     * @param {Canvas} canvas
-     * @param {EntityManager} entityManager
-     * @param {?string} id
-     */
-    constructor(
-        canvas,
-        entityManager,
-        tag = '',
-        id = null,
-    ) {
-        super(canvas, entityManager, tag, id);
-    }
 
     /**
      * @param {Vector} velocity

@@ -1,5 +1,3 @@
-import Canvas from '../canvas.js';
-import EntityManager from '../entity-manager.js';
 import Entity from '../entity.js';
 import Vector from '../math/vector.js';
 import Bullet from './bullet.js';
@@ -37,27 +35,18 @@ export default class SpaceCraft extends Entity
      */
     #onKeyup(e) {
         this.#pressedKeys.delete(e.code);
+
+        if (e.code === 'Escape') {
+            this.entityManager.togglePause();
+        }
     }
 
-    /**
-     * @param {Canvas} canvas
-     * @param {EntityManager} entityManager
-     * @param {string} tag
-     * @param {?string} id
-     */
-    constructor(
-        canvas,
-        entityManager,
-        tag,
-        id = null,
-    ) {
-        super(canvas, entityManager, tag, id);
-
+    init() {
         this._el.style.background = 'red';
 
         this._width = 100;
         this._height = 100;
-        this._pos = new Vector(this._canvas.width / 2 - this._width / 2, this._canvas.height - this._height - 50);
+        this._pos = new Vector(this.canvas.width / 2 - this._width / 2, this.canvas.height - this._height - 50);
 
         window.addEventListener('keydown', this.#onKeydown.bind(this));
         window.addEventListener('keyup', this.#onKeyup.bind(this));
@@ -82,8 +71,8 @@ export default class SpaceCraft extends Entity
             this._pos.x += 500 * dt;
         }
 
-        if (this._pos.x >= this._canvas.width - this._width) {
-            this._pos.x = this._canvas.width - this._width;
+        if (this._pos.x >= this.canvas.width - this._width) {
+            this._pos.x = this.canvas.width - this._width;
         } else if (this._pos.x <= 0) {
             this._pos.x = 0;
         }

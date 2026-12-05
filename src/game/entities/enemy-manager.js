@@ -25,7 +25,7 @@ export default class EnemyManager extends Entity
             const numberOfEnemies = Math.ceil(Math.random() * 10);
 
             for (let i = 0; i < numberOfEnemies; i++) {
-                const e = this.entityManager.createEntity(Enemy, null, new Vector(Math.random() * this._canvas.width - 80, Math.random() * -50), 100);
+                const e = this.entityManager.createEntity(Enemy, null, new Vector(Math.random() * this.canvas.width - 80, Math.random() * -50), 100);
                 this.entityManager.spawn(e);
             }
         }

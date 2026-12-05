@@ -1,18 +1,18 @@
 export default class Vector
 {
     /**
-     * @type {Number}
+     * @type {number}
      */
     x = 0;
 
     /**
-     * @type {Number}
+     * @type {number}
      */
     y = 0;
 
     /**
-     * @param {Number} x
-     * @param {Number} y
+     * @param {number} x
+     * @param {number} y
      */
     constructor(x = 0, y = 0) {
         this.x = x;
@@ -33,5 +33,17 @@ export default class Vector
      */
     times(scalar) {
         return new Vector(this.x * scalar, this.y * scalar);
+    }
+
+    /**
+     * @returns {number}
+     */
+    length() {
+        return Math.sqrt(this.x * this.x + this.y * this.y);
+    }
+
+    normalized() {
+        const len = this.length();
+        return new Vector(this.x / len, this.y / len);
     }
 }

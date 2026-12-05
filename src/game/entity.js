@@ -1,7 +1,7 @@
 import Canvas from './canvas.js';
 import EntityManager from './entity-manager.js';
 import Vector from './math/vector.js';
-import Renderer, { RendererElement } from './renderer.js';
+import { RendererElement } from './renderer.js';
 
 export default class Entity
 {
@@ -9,11 +9,6 @@ export default class Entity
      * @type {string}
      */
     tag = '';
-
-    /**
-     * @type {Canvas}
-     */
-    _canvas;
 
     /**
      * @type {Vector}
@@ -29,6 +24,11 @@ export default class Entity
      * @type {number}
      */
     _height = 0;
+
+    /**
+     * @type {Canvas}
+     */
+    #canvas;
 
     /**
      * @type {boolean}
@@ -68,6 +68,13 @@ export default class Entity
     }
 
     /**
+     * @returns {Canvas}
+     */
+    get canvas() {
+        return this.#canvas;
+    }
+
+    /**
      * @param {Canvas} canvas
      * @param {EntityManager} entityManager
      * @param {?string} id
@@ -78,7 +85,7 @@ export default class Entity
         tag = '',
         id = null,
     ) {
-        this._canvas = canvas;
+        this.#canvas = canvas;
         this.#entityManager = entityManager;
         this.#id = id ?? Math.random().toString() + Math.random().toString();
         this.tag = tag;

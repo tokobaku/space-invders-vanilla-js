@@ -1,5 +1,3 @@
-import Canvas from "../canvas.js";
-import EntityManager from "../entity-manager.js";
 import Entity from "../entity.js";
 import Vector from "../math/vector.js";
 
@@ -14,25 +12,7 @@ export default class Enemy extends Entity
 
     #speed = 100;
 
-    /**
-     * @param {Canvas} canvas
-     * @param {EntityManager} entityManager
-     * @package {string} tag
-     * @param {?string} id
-     */
-    constructor(
-        canvas,
-        entityManager,
-        tag = '',
-        id = null,
-    ) {
-        super(canvas, entityManager, tag, id);
-
-        this._el.style.background = 'red';
-
-        this._width = 80;
-        this._height = 80;
-    }
+    #direction = new Vector(0, -1);
 
     /**
      * @param {Vector} pos
@@ -41,16 +21,30 @@ export default class Enemy extends Entity
     init(pos, health) {
         this._pos = pos;
         this.#health = health;
+        this.#direction = new Vector(Math.random() * 2 - 1, 1) .normalized();
+        this.#speed = Math.random() * 200 + 100;
+
+        this._el.style.background = 'red';
+        this._width = 80;
+        this._height = 80;
     }
 
     /**
      * @type {Entity['update']}
      */
     update(dt) {
-        this._pos = this._pos.add((new Vector(0, this.#speed)).times(dt));
+        this._pos = this._pos.add(this.#direction.times(this.#speed * dt));
 
-        if (this._pos.y > this._canvas.height) {
-            this._destroy();
+        if (this._pos.y > this.canvas.height - this._height - 30) {
+            this.#direction = new Vector(this.#direction.x, -1);
+        } else if (this._pos.y < 30) {
+            this.#direction = new Vector(this.#direction.x, 1);
+        }
+
+        if (this._pos.x < 30) {
+            this.#direction = new Vector(Math.random(), this.#direction.y) .normalized();
+        } else if (this._pos.x > this.canvas.width - this._width - 30) {
+            this.#direction = new Vector(-Math.random(), this.#direction.y) .normalized();
         }
     }
 }
