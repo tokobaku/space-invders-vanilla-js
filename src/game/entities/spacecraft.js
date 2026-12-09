@@ -24,6 +24,11 @@ export default class SpaceCraft extends Entity
     #pressedKeys = new Set();
 
     /**
+     * @type {number[]} - keeps track of active poewerups
+     */
+    #poewrupsActivatedOnMs = [];
+
+    /**
      * @param {KeyboardEvent} e
      */
     #onKeydown(e) {
@@ -94,10 +99,23 @@ export default class SpaceCraft extends Entity
         const ms_now = Date.now();
 
         if (this.#pressedKeys.has('Space') && ms_now - this.#lastFireMs >= this.#cooldownMs) {
-            const b = this.entityManager.createEntity(Bullet,  null, new Vector(0, -1000));
-            b._pos = this._pos.add(new Vector((this._width - b._width) / 2, -10));
-            this.entityManager.spawn(b);
-            this.#lastFireMs = ms_now;
+            const power = this.#poewrupsActivatedOnMs.length + 1;
+            const turretFov = 500;
+
+            const bulletAngle = turretFov / (power + 1);
+
+            for (let i = 1; i <= power; i++) {
+                const b = this.entityManager.createEntity(Bullet,  null, new Vector(turretFov - (turretFov / 2 + bulletAngle * i), -1000));
+                b._pos = this._pos.add(new Vector((this._width - b._width) / 2, -10));
+                this.entityManager.spawn(b);
+                this.#lastFireMs = ms_now;
+            }
         }
+
+        this.#poewrupsActivatedOnMs = this.#poewrupsActivatedOnMs.filter(ms => ms + 1000 * 30 > ms_now);
+    }
+
+    powerup() {
+        this.#poewrupsActivatedOnMs.push(Date.now());
     }
 }

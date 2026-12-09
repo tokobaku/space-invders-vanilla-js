@@ -1,6 +1,7 @@
 import Canvas from "./canvas.js";
 import EnemyManager from "./entities/enemy-manager.js";
 import Fps from "./entities/fps.js";
+import PowerupManager from "./entities/powerup-manager.js";
 import SpaceCraft from "./entities/spacecraft.js";
 import Star from "./entities/star.js";
 import EntityManager from "./entity-manager.js";
@@ -85,6 +86,7 @@ export default class Game
         this.#entityManager.spawn(this.#entityManager.createEntity(SpaceCraft));
         this.#entityManager.spawn(this.#entityManager.createEntity(EnemyManager));
         this.#entityManager.spawn(this.#entityManager.createEntity(Fps));
+        this.#entityManager.spawn(this.#entityManager.createEntity(PowerupManager));
 
         for (let i = 0; i < 200; i++) {
             this.#entityManager.spawn(this.#entityManager.createEntity(Star));

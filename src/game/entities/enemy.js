@@ -95,6 +95,6 @@ export default class Enemy extends Entity
         this._width -= 10;
         this._height -= 10;
 
-        this.#speed = 500;
+        this.#speed = 800;
     }
 }
