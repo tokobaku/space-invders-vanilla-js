@@ -1,9 +1,11 @@
 import Entity from '../entity.js';
+import { clamp } from '../math/collisions.js';
 import Vector from '../math/vector.js';
 import Bullet from './bullet.js';
 
 export default class SpaceCraft extends Entity
 {
+    static #trackedKeys = ['ArrowLeft', 'ArrowRight', 'Space', 'ArrowUp', 'ArrowDown'];
     /**
      * keeps track of when the last bullet was fired in ms
      * @type {number}
@@ -14,7 +16,7 @@ export default class SpaceCraft extends Entity
      * time between bullet fires in ms
      * @type {number}
      */
-    #cooldownMs = 200;
+    #cooldownMs = 100;
 
     /**
      * @type {Set<string>}
@@ -25,7 +27,7 @@ export default class SpaceCraft extends Entity
      * @param {KeyboardEvent} e
      */
     #onKeydown(e) {
-        if (e.code === 'ArrowLeft' || e.code === 'ArrowRight' || e.code === 'Space') {
+        if (SpaceCraft.#trackedKeys.includes(e.code)) {
             this.#pressedKeys.add(e.code);
         }
     }
@@ -72,16 +74,27 @@ export default class SpaceCraft extends Entity
             this._pos.x += 500 * dt;
         }
 
+        if (this.#pressedKeys.has('ArrowUp')) {
+            this._pos.y -= 500 * dt;
+        }
+
+        if (this.#pressedKeys.has('ArrowDown')) {
+            this._pos.y += 500 * dt;
+        }
+
         if (this._pos.x >= this.canvas.width - this._width) {
             this._pos.x = this.canvas.width - this._width;
         } else if (this._pos.x <= 0) {
             this._pos.x = 0;
         }
 
+        this._pos.x = clamp(0, this.canvas.width - this._width, this._pos.x);
+        this._pos.y = clamp(0, this.canvas.height - this._height, this._pos.y);
+
         const ms_now = Date.now();
 
         if (this.#pressedKeys.has('Space') && ms_now - this.#lastFireMs >= this.#cooldownMs) {
-            const b = this.entityManager.createEntity(Bullet,  null, new Vector(0, -500));
+            const b = this.entityManager.createEntity(Bullet,  null, new Vector(0, -1000));
             b._pos = this._pos.add(new Vector((this._width - b._width) / 2, -10));
             this.entityManager.spawn(b);
             this.#lastFireMs = ms_now;

@@ -3,7 +3,7 @@ import Vector from "../math/vector.js";
 
 export default class Star extends Entity {
     init() {
-        const size = Math.max(Math.random() * Math.random() * 10, 2);
+        const size = Math.max(Math.random() * Math.random() * 20, 2);
         this._width = size;
         this._height = size;
 
@@ -24,7 +24,7 @@ export default class Star extends Entity {
      * @type {Entity['update']}
      */
     update(dt) {
-        this._pos.y += 2-0 / this._width * dt;
+        this._pos.y += 40 * this._width * dt;
 
         if (this._pos.y > this.canvas.height + this._height * 2) {
             this._pos.y = -2 * this._height - Math.random() * 50;

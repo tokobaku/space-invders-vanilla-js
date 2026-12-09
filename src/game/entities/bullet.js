@@ -8,16 +8,16 @@ export default class Bullet extends Entity
     /**
      * @type {Vector}
      */
-    velocity = new Vector();
+    #velocity = new Vector();
 
     /**
      * @param {Vector} velocity
      */
     init(velocity) {
-        this.velocity = velocity;
+        this.#velocity = velocity;
         this._el.style.background = 'yellow';
-        this._width = 30;
-        this._height = 30;
+        this._width = 20;
+        this._height = 20;
         this._el.style.zIndex = '1';
     }
 
@@ -25,7 +25,7 @@ export default class Bullet extends Entity
      * @type {Entity['update']}
      */
     update(dt) {
-        this._pos = this._pos.add(this.velocity.times(dt));
+        this._pos = this._pos.add(this.#velocity.times(dt));
 
         if (this._pos.y < 0) {
             this._destroy();
