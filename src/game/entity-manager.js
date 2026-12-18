@@ -89,4 +89,9 @@ export default class EntityManager
 
         this.#entities.forEach(e => e.render());
     }
+
+    clearEntities() {
+        this.entities.forEach(e => e._destroy());
+        this.#entities = [];
+    }
 }

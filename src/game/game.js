@@ -41,9 +41,9 @@ export default class Game
     #isPaused = false;
 
     /**
-     * @type {number}
+     * @type {String}
      */
-    #pausedAt = 0;
+    #playerName = '';
 
     /**
      * @param {HTMLDivElement} root div where the game will be rendered in
@@ -61,9 +61,6 @@ export default class Game
     }
 
     togglePause() {
-        if (!this.#isPaused) {
-            this.#pausedAt = Date.now();
-        }
         this.#isPaused = !this.#isPaused;
     }
 
@@ -88,22 +85,13 @@ export default class Game
 
     #setup()
     {
-        // const name = prompt('player name: ');
-
-        // if (localStorage.getItem(`${name}-high-score`)) {
-        //     console.log(localStorage.getItem(`${name}-high-score`));
-        // }
-
         AssetManager.loadAssets()
             .then(() => {
                 if (!this.#root) {
                     throw new Error('Could not setup the game, root element does not exist');
                 }
 
-                this.#entityManager.spawn(this.#entityManager.createEntity(SpaceCraft));
-                this.#entityManager.spawn(this.#entityManager.createEntity(EnemyManager));
-                this.#entityManager.spawn(this.#entityManager.createEntity(Fps));
-                this.#entityManager.spawn(this.#entityManager.createEntity(PowerupManager));
+                this.#setupPlayerNameScene();
 
                 for (let i = 0; i < 200; i++) {
                     this.#entityManager.spawn(this.#entityManager.createEntity(Star));
@@ -111,5 +99,77 @@ export default class Game
 
                 this.#root.style.overflow = 'hidden';
             });
+    }
+
+    #setupPlayerNameScene() {
+        const form = document.createElement('form');
+        form.onsubmit = () => {
+            form.remove();
+            this.#setupMainScene();
+        };
+
+        const el = document.createElement('input');
+        el.type = 'text';
+        el.writingSuggestions = '';
+        el.style.width = '300px';
+        el.style.height = '40px';
+        el.style.fontSize = '24px';
+        el.style.position = 'absolute';
+        el.style.left = `${this.#canvas.width / 2 - 150}px`;
+        el.style.top = `${this.#canvas.height / 2 - 20}px`;
+        el.placeholder = 'Enter player name...';
+
+        el.addEventListener('change', (e) => {
+            // @ts-ignore
+            el.value = e.target.value.replace(/[^-a-z0-9]/ig,'');
+            this.#playerName = el.value;
+        });
+
+        form.append(el);
+        this.#root.append(form);
+        el.focus();
+    }
+
+    #setupMainScene() {
+        this.#entityManager.spawn(this.#entityManager.createEntity(SpaceCraft, null, (score) => this.#onGameOver(score)));
+        this.#entityManager.spawn(this.#entityManager.createEntity(EnemyManager));
+        this.#entityManager.spawn(this.#entityManager.createEntity(Fps));
+        this.#entityManager.spawn(this.#entityManager.createEntity(PowerupManager));
+
+        for (let i = 0; i < 200; i++) {
+            this.#entityManager.spawn(this.#entityManager.createEntity(Star));
+        }
+    }
+
+    #showGameOverScene() {
+        this.#renderer.clear();
+
+        const el = document.createElement('div');
+        const playerScores = JSON.parse(localStorage.getItem(this.#playerName) ?? '{}');
+        el.innerText = `Game Over ${this.#playerName}! Your score: ${playerScores.lastScore}. High score: ${playerScores.highScore ?? '0'}`;
+        el.style.textAlign = 'center';
+        el.style.marginTop = '500px';
+        el.style.color = 'white';
+        el.style.fontSize = '36px';
+
+        this.#root.append(el);
+
+        el.focus();
+    }
+
+    /**
+     * @param {Number} score
+     */
+    #onGameOver(score) {
+        this.#entityManager.clearEntities();
+        const item = JSON.parse(localStorage.getItem(this.#playerName) ?? '{}');
+        const highScore = Number(item?.highScore ?? 0);
+        console.log([item, highScore]);
+        localStorage.setItem(this.#playerName, JSON.stringify({
+            lastScore: score,
+            highScore: score > highScore ? score : highScore,
+        }));
+
+        this.#showGameOverScene();
     }
 }

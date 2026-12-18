@@ -84,4 +84,9 @@ export default class Renderer
         el.isFree = true;
         el.htmlElement.style.display = 'none';
     }
+
+    clear() {
+        this.#rootEl.innerHTML = '';
+        this.#elements = [];
+    }
 }

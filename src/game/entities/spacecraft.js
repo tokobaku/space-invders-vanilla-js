@@ -5,6 +5,7 @@ import Vector from '../math/vector.js';
 import Bullet from './bullet.js';
 import Enemy from './enemy.js';
 import Live from './live.js';
+import ScoreCounter from './score-counter.js';
 
 export default class SpaceCraft extends Entity
 {
@@ -42,9 +43,24 @@ export default class SpaceCraft extends Entity
     #liveEntities = [];
 
     /**
+     * @type {ScoreCounter?}
+     */
+    #scoreCounter = null;
+
+    /**
      * @type {?HTMLAudioElement}
      */
-    bulletAudio = null;
+    #bulletAudio = null;
+
+    /**
+     * @type {number}
+     */
+    #score = 0;
+
+    /**
+     * @type {null|((score: Number) => void)}
+     */
+    #onGameOver = null;
 
     /**
      * @param {KeyboardEvent} e
@@ -66,8 +82,12 @@ export default class SpaceCraft extends Entity
         }
     }
 
-    init() {
-        this.bulletAudio = new Audio(AssetManager.bulletSound ?? '');
+    /**
+     * @param {(score: Number) => void} onGameOver
+     */
+    init(onGameOver) {
+        this.#onGameOver = onGameOver;
+        this.#bulletAudio = new Audio(AssetManager.bulletSound ?? '');
         this._width = 100;
         this._height = 100;
         this._pos = new Vector(this.canvas.width / 2 - this._width / 2, this.canvas.height - this._height - 50);
@@ -82,6 +102,9 @@ export default class SpaceCraft extends Entity
             this.entityManager.spawn(entity);
             this.#liveEntities.push(entity);
         }
+
+        this.#scoreCounter = this.entityManager.createEntity(ScoreCounter);
+        this.entityManager.spawn(this.#scoreCounter);
 
         window.addEventListener('keydown', this.#onKeydown.bind(this));
         window.addEventListener('keyup', this.#onKeyup.bind(this));
@@ -137,8 +160,8 @@ export default class SpaceCraft extends Entity
             const bulletAngle = turretFov / (power + 1);
 
             for (let i = 1; i <= power; i++) {
-                this.bulletAudio?.play();
-                const b = this.entityManager.createEntity(Bullet,  null, new Vector(turretFov - (turretFov / 2 + bulletAngle * i), -1000));
+                this.#bulletAudio?.play();
+                const b = this.entityManager.createEntity(Bullet,  null, new Vector(turretFov - (turretFov / 2 + bulletAngle * i), -1000), this.#increaseScore.bind(this));
                 b._pos = this._pos.add(new Vector((this._width - b._width) / 2, -10));
                 this.entityManager.spawn(b);
                 this.#lastFireMs = ms_now;
@@ -159,7 +182,9 @@ export default class SpaceCraft extends Entity
 
     deductLife() {
         if (this.#lives === 1) {
-            console.log('GAME OVER');
+            if (this.#onGameOver) {
+                this.#onGameOver(this.#score);
+            }
         }
 
         this.#lives--;
@@ -173,5 +198,10 @@ export default class SpaceCraft extends Entity
 
     powerup() {
         this.#poewrupsActivatedOnMs.push(Date.now());
+    }
+
+    #increaseScore() {
+        this.#score++;
+        this.#scoreCounter?.updateCounter(this.#score);
     }
 }

@@ -1,6 +1,5 @@
 import Entity from "../entity.js";
 import Powerup from "./powerup.js";
-import SpaceCraft from "./spacecraft.js";
 
 export default class PowerupManager extends Entity
 {
@@ -10,7 +9,7 @@ export default class PowerupManager extends Entity
     #interval = 0;
 
     init() {
-        setInterval(() => {
+        this.#interval = setInterval(() => {
             this.entityManager.spawn(this.entityManager.createEntity(Powerup, null));
         }, 15 * 1000);
     }

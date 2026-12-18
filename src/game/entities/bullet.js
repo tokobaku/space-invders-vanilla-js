@@ -12,10 +12,17 @@ export default class Bullet extends Entity
     #velocity = new Vector();
 
     /**
-     * @param {Vector} velocity
+     * @type {null|(() => void)}
      */
-    init(velocity) {
+    #onKill = null;
+
+    /**
+     * @param {Vector} velocity
+     * @param {() => {}} onKill
+     */
+    init(velocity, onKill) {
         this.#velocity = velocity;
+        this.#onKill = onKill;
         this._width = 20;
         this._height = 20;
         this._el.style.zIndex = '1';
@@ -45,10 +52,14 @@ export default class Bullet extends Entity
             && aabb(this._pos, this._width, this._height, e._pos, e._width, e._height)
         ))
             .forEach(e => {
-                (new Audio('/assets/laser.wav')).play();
+                (new Audio(AssetManager.laserHitSound)).play();
                 console.log('test');
                 e.kill();
                 destroyed = true;
+
+                if (this.#onKill) {
+                    this.#onKill();
+                }
             });
 
         if (destroyed) {
