@@ -164,7 +164,6 @@ export default class Game
         this.#entityManager.clearEntities();
         const item = JSON.parse(localStorage.getItem(this.#playerName) ?? '{}');
         const highScore = Number(item?.highScore ?? 0);
-        console.log([item, highScore]);
         localStorage.setItem(this.#playerName, JSON.stringify({
             lastScore: score,
             highScore: score > highScore ? score : highScore,

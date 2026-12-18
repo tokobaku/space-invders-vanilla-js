@@ -161,6 +161,7 @@ export default class SpaceCraft extends Entity
 
             for (let i = 1; i <= power; i++) {
                 this.#bulletAudio?.play();
+                // @ts-ignore
                 const b = this.entityManager.createEntity(Bullet,  null, new Vector(turretFov - (turretFov / 2 + bulletAngle * i), -1000), this.#increaseScore.bind(this));
                 b._pos = this._pos.add(new Vector((this._width - b._width) / 2, -10));
                 this.entityManager.spawn(b);

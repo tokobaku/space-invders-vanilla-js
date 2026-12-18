@@ -53,7 +53,6 @@ export default class Bullet extends Entity
         ))
             .forEach(e => {
                 (new Audio(AssetManager.laserHitSound)).play();
-                console.log('test');
                 e.kill();
                 destroyed = true;
 
