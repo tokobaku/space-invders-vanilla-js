@@ -4,6 +4,7 @@ import { aabb, clamp } from '../math/collisions.js';
 import Vector from '../math/vector.js';
 import Bullet from './bullet.js';
 import Enemy from './enemy.js';
+import Live from './live.js';
 
 export default class SpaceCraft extends Entity
 {
@@ -29,6 +30,16 @@ export default class SpaceCraft extends Entity
      * @type {number[]} - keeps track of active poewerups
      */
     #poewrupsActivatedOnMs = [];
+
+    /**
+     * @type {Number} - keeps track of how many lives a player has
+     */
+    #lives = 3;
+
+    /**
+     * @type {Live[]}
+     */
+    #liveEntities = [];
 
     /**
      * @type {?HTMLAudioElement}
@@ -61,10 +72,16 @@ export default class SpaceCraft extends Entity
         this._height = 100;
         this._pos = new Vector(this.canvas.width / 2 - this._width / 2, this.canvas.height - this._height - 50);
         this._el.style.zIndex = '1';
-        this._el.style.backgroundImage = `url(${AssetManager.spacecraftSprite ?? ''})`;
+        this._el.style.backgroundImage = `url(${AssetManager.spacecraftSprite})`;
         this._el.style.backgroundSize = 'contain';
         this._el.style.backgroundRepeat = 'no-repeat';
         this._el.style.backgroundPosition = 'center';
+
+        for (let i = 0; i < this.#lives; i++) {
+            const entity = this.entityManager.createEntity(Live, null, new Vector(10 + i * 20 + i * 8, 10));
+            this.entityManager.spawn(entity);
+            this.#liveEntities.push(entity);
+        }
 
         window.addEventListener('keydown', this.#onKeydown.bind(this));
         window.addEventListener('keyup', this.#onKeyup.bind(this));
@@ -133,10 +150,25 @@ export default class SpaceCraft extends Entity
                 // @ts-ignore
                 enemy.kill();
                 (new Audio(AssetManager.explosionSound ?? '')).play();
+                this.deductLife();
             }
         });
 
         this.#poewrupsActivatedOnMs = this.#poewrupsActivatedOnMs.filter(ms => ms + 1000 * 30 > ms_now);
+    }
+
+    deductLife() {
+        if (this.#lives === 1) {
+            console.log('GAME OVER');
+        }
+
+        this.#lives--;
+
+        let activatedCount = 0;
+        this.#liveEntities.forEach((le) => {
+            le.setActive(activatedCount <= this.#lives);
+            activatedCount++;
+        });
     }
 
     powerup() {

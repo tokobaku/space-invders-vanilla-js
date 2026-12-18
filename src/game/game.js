@@ -41,6 +41,11 @@ export default class Game
     #isPaused = false;
 
     /**
+     * @type {number}
+     */
+    #pausedAt = 0;
+
+    /**
      * @param {HTMLDivElement} root div where the game will be rendered in
      */
     constructor(root) {
@@ -56,6 +61,9 @@ export default class Game
     }
 
     togglePause() {
+        if (!this.#isPaused) {
+            this.#pausedAt = Date.now();
+        }
         this.#isPaused = !this.#isPaused;
     }
 
@@ -80,6 +88,12 @@ export default class Game
 
     #setup()
     {
+        // const name = prompt('player name: ');
+
+        // if (localStorage.getItem(`${name}-high-score`)) {
+        //     console.log(localStorage.getItem(`${name}-high-score`));
+        // }
+
         AssetManager.loadAssets()
             .then(() => {
                 if (!this.#root) {
