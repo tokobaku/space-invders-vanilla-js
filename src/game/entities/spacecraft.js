@@ -1,7 +1,9 @@
+import AssetManager from '../asset-manager.js';
 import Entity from '../entity.js';
-import { clamp } from '../math/collisions.js';
+import { aabb, clamp } from '../math/collisions.js';
 import Vector from '../math/vector.js';
 import Bullet from './bullet.js';
+import Enemy from './enemy.js';
 
 export default class SpaceCraft extends Entity
 {
@@ -29,6 +31,11 @@ export default class SpaceCraft extends Entity
     #poewrupsActivatedOnMs = [];
 
     /**
+     * @type {?HTMLAudioElement}
+     */
+    bulletAudio = null;
+
+    /**
      * @param {KeyboardEvent} e
      */
     #onKeydown(e) {
@@ -49,11 +56,12 @@ export default class SpaceCraft extends Entity
     }
 
     init() {
+        this.bulletAudio = new Audio(AssetManager.bulletSound ?? '');
         this._width = 100;
         this._height = 100;
         this._pos = new Vector(this.canvas.width / 2 - this._width / 2, this.canvas.height - this._height - 50);
         this._el.style.zIndex = '1';
-        this._el.style.backgroundImage = 'url(/assets/spacecraft.png)';
+        this._el.style.backgroundImage = `url(${AssetManager.spacecraftSprite ?? ''})`;
         this._el.style.backgroundSize = 'contain';
         this._el.style.backgroundRepeat = 'no-repeat';
         this._el.style.backgroundPosition = 'center';
@@ -112,12 +120,21 @@ export default class SpaceCraft extends Entity
             const bulletAngle = turretFov / (power + 1);
 
             for (let i = 1; i <= power; i++) {
+                this.bulletAudio?.play();
                 const b = this.entityManager.createEntity(Bullet,  null, new Vector(turretFov - (turretFov / 2 + bulletAngle * i), -1000));
                 b._pos = this._pos.add(new Vector((this._width - b._width) / 2, -10));
                 this.entityManager.spawn(b);
                 this.#lastFireMs = ms_now;
             }
         }
+
+        this.entityManager.entities.filter(e => e instanceof Enemy && e.isAlive).forEach(enemy => {
+            if (aabb(this._pos, this._width, this._height, enemy._pos, enemy._width, enemy._height)) {
+                // @ts-ignore
+                enemy.kill();
+                (new Audio(AssetManager.explosionSound ?? '')).play();
+            }
+        });
 
         this.#poewrupsActivatedOnMs = this.#poewrupsActivatedOnMs.filter(ms => ms + 1000 * 30 > ms_now);
     }

@@ -1,3 +1,4 @@
+import AssetManager from "../asset-manager.js";
 import Entity from "../entity.js";
 import Vector from "../math/vector.js";
 
@@ -6,11 +7,6 @@ export default class Enemy extends Entity
     static TAG = 'enemy';
 
     tag = Enemy.TAG;
-
-    /**
-     * @type {number}
-     */
-    #health = 100;
 
     #speed = 100;
 
@@ -31,11 +27,9 @@ export default class Enemy extends Entity
 
     /**
      * @param {Vector} pos
-     * @param {number} health
      */
-    init(pos, health) {
+    init(pos) {
         this._pos = pos;
-        this.#health = health;
         this.#direction = new Vector(Math.random() * 2 - 1, 1) .normalized();
         this.#speed = Math.random() * 200 + 100;
 
@@ -43,7 +37,6 @@ export default class Enemy extends Entity
         this._height = 86;
         this._el.style.transform = '';
         this._el.style.zIndex = '1';
-        this._el.style.background = '#fff0';
         this._el.style.background = 'url(/assets/enemy.png)';
         this._el.style.backgroundSize = 'contain';
         this._el.style.backgroundRepeat = 'no-repeat';

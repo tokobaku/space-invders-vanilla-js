@@ -1,3 +1,4 @@
+import AssetManager from "./asset-manager.js";
 import Canvas from "./canvas.js";
 import EnemyManager from "./entities/enemy-manager.js";
 import Fps from "./entities/fps.js";
@@ -79,19 +80,22 @@ export default class Game
 
     #setup()
     {
-        if (!this.#root) {
-            throw new Error('Could not setup the game, root element does not exist');
-        }
+        AssetManager.loadAssets()
+            .then(() => {
+                if (!this.#root) {
+                    throw new Error('Could not setup the game, root element does not exist');
+                }
 
-        this.#entityManager.spawn(this.#entityManager.createEntity(SpaceCraft));
-        this.#entityManager.spawn(this.#entityManager.createEntity(EnemyManager));
-        this.#entityManager.spawn(this.#entityManager.createEntity(Fps));
-        this.#entityManager.spawn(this.#entityManager.createEntity(PowerupManager));
+                this.#entityManager.spawn(this.#entityManager.createEntity(SpaceCraft));
+                this.#entityManager.spawn(this.#entityManager.createEntity(EnemyManager));
+                this.#entityManager.spawn(this.#entityManager.createEntity(Fps));
+                this.#entityManager.spawn(this.#entityManager.createEntity(PowerupManager));
 
-        for (let i = 0; i < 200; i++) {
-            this.#entityManager.spawn(this.#entityManager.createEntity(Star));
-        }
+                for (let i = 0; i < 200; i++) {
+                    this.#entityManager.spawn(this.#entityManager.createEntity(Star));
+                }
 
-        this.#root.style.overflow = 'hidden';
+                this.#root.style.overflow = 'hidden';
+            });
     }
 }

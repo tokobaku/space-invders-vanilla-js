@@ -2,6 +2,7 @@ import Entity from "../entity.js";
 import Vector from "../math/vector.js";
 import { aabb } from "../math/collisions.js";
 import Enemy from "./enemy.js";
+import AssetManager from "../asset-manager.js";
 
 export default class Bullet extends Entity
 {
@@ -29,6 +30,7 @@ export default class Bullet extends Entity
      * @type {Entity['update']}
      */
     update(dt) {
+        // @ts-ignore
         this._pos = this._pos.add(this.#velocity.times(dt));
 
         if (this._pos.y < 0) {
@@ -43,6 +45,8 @@ export default class Bullet extends Entity
             && aabb(this._pos, this._width, this._height, e._pos, e._width, e._height)
         ))
             .forEach(e => {
+                (new Audio('/assets/laser.wav')).play();
+                console.log('test');
                 e.kill();
                 destroyed = true;
             });

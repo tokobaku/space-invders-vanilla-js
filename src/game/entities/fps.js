@@ -18,6 +18,7 @@ export default class Fps extends Entity {
         const now_ms = Date.now();
 
         if (now_ms - this.#timeSinceLastCheckedMs > 1000) {
+            // @ts-ignore
             this._pos.x = this.canvas.width - this._width;
             this._pos.y = 0;
             this._el.innerText = `fps: ${this.#framesCounter.toString()}` + '\n' + `entities: ${this.entityManager.entities.length}`;

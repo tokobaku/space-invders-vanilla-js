@@ -32,7 +32,6 @@ export default class EnemyManager extends Entity
                         Enemy,
                         null,
                         new Vector(Math.random() * this.canvas.width - 80, Math.random() * -50),
-                        100,
                     );
                     this.entityManager.spawn(e);
                 }
