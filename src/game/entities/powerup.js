@@ -21,7 +21,6 @@ export default class Powerup extends Entity
         const spacecraft = this.entityManager.entities.find(e => e instanceof SpaceCraft);
 
         if (spacecraft) {
-            console.log(spacecraft);
             if (aabb(spacecraft._pos, spacecraft._width, spacecraft._height, this._pos, this._width, this._height)) {
                 this._destroy();
                 spacecraft.powerup();

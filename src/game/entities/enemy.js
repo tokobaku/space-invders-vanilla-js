@@ -39,11 +39,15 @@ export default class Enemy extends Entity
         this.#direction = new Vector(Math.random() * 2 - 1, 1) .normalized();
         this.#speed = Math.random() * 200 + 100;
 
-        this._el.style.background = 'red';
-        this._width = 80;
-        this._height = 80;
+        this._width = 150;
+        this._height = 86;
         this._el.style.transform = '';
         this._el.style.zIndex = '1';
+        this._el.style.background = '#fff0';
+        this._el.style.background = 'url(/assets/enemy.png)';
+        this._el.style.backgroundSize = 'contain';
+        this._el.style.backgroundRepeat = 'no-repeat';
+        this._el.style.backgroundPosition = 'center';
     }
 
     /**

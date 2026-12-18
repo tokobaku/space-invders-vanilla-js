@@ -15,10 +15,14 @@ export default class Bullet extends Entity
      */
     init(velocity) {
         this.#velocity = velocity;
-        this._el.style.background = 'yellow';
         this._width = 20;
         this._height = 20;
         this._el.style.zIndex = '1';
+        this._el.style.borderRadius = '50%';
+        Object.assign(this._el.style, {
+            background: 'yellow',
+            borderRadius: '40%',
+        });
     }
 
     /**
@@ -46,5 +50,16 @@ export default class Bullet extends Entity
         if (destroyed) {
             this._destroy();
         }
+    }
+
+    _destroy() {
+        Object.assign(this._el.style, {
+            background: 'none',
+            border: 'none',
+            borderRadius: '0',
+            boxShadow: 'none',
+        });
+
+        super._destroy();
     }
 }

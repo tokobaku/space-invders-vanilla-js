@@ -49,12 +49,14 @@ export default class SpaceCraft extends Entity
     }
 
     init() {
-        this._el.style.background = 'red';
-
         this._width = 100;
         this._height = 100;
         this._pos = new Vector(this.canvas.width / 2 - this._width / 2, this.canvas.height - this._height - 50);
         this._el.style.zIndex = '1';
+        this._el.style.backgroundImage = 'url(/assets/spacecraft.png)';
+        this._el.style.backgroundSize = 'contain';
+        this._el.style.backgroundRepeat = 'no-repeat';
+        this._el.style.backgroundPosition = 'center';
 
         window.addEventListener('keydown', this.#onKeydown.bind(this));
         window.addEventListener('keyup', this.#onKeyup.bind(this));
@@ -71,21 +73,26 @@ export default class SpaceCraft extends Entity
      * @type {Entity['update']}
      */
     update(dt) {
+        const velocity = new Vector();
+
         if (this.#pressedKeys.has('ArrowLeft')) {
-            this._pos.x -= 500 * dt;
+            velocity.x -= 500 * dt;
         }
 
         if (this.#pressedKeys.has('ArrowRight')) {
-            this._pos.x += 500 * dt;
+            velocity.x += 500 * dt;
         }
 
         if (this.#pressedKeys.has('ArrowUp')) {
-            this._pos.y -= 500 * dt;
+            velocity.y -= 500 * dt;
         }
 
         if (this.#pressedKeys.has('ArrowDown')) {
-            this._pos.y += 500 * dt;
+            velocity.y += 500 * dt;
         }
+
+        this._pos = this._pos.add(velocity);
+        this._el.style.transform = `skew(0, ${Math.sign(velocity.x) * 10}deg)`;
 
         if (this._pos.x >= this.canvas.width - this._width) {
             this._pos.x = this.canvas.width - this._width;
